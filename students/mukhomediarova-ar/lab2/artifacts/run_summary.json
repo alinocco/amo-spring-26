@@ -11,14 +11,13 @@
   },
   "best_params": {
     "max_depth": null,
-    "max_features": 0.5,
-    "max_leaf_nodes": 16,
-    "min_samples_leaf": 3,
-    "n_estimators": 80
+    "max_features": "sqrt",
+    "min_samples_leaf": 1,
+    "n_estimators": 40
   },
-  "best_oob_accuracy_from_grid": 0.967032967032967,
-  "custom_oob_accuracy": 0.967032967032967,
-  "sklearn_oob_accuracy": 0.9604395604395605,
+  "best_oob_accuracy_from_grid": 0.9648351648351648,
+  "custom_oob_accuracy": 0.9648351648351648,
+  "sklearn_oob_accuracy": 0.945054945054945,
   "confusion_matrices": {
     "custom": [
       [
@@ -36,8 +35,8 @@
         3
       ],
       [
-        2,
-        70
+        3,
+        69
       ]
     ]
   },
@@ -48,74 +47,74 @@
   },
   "top_oob_features": [
     {
-      "feature": "worst concave points",
-      "importance_mean": 0.017896389324960786,
-      "importance_std": 0.003410606119686106,
-      "importance_normalized": 0.14143920595533538,
-      "gini_importance": 0.1902107657691475
+      "feature": "worst radius",
+      "importance_mean": 0.010675039246467812,
+      "importance_std": 0.0018307541271100217,
+      "importance_normalized": 0.1354581673306776,
+      "gini_importance": 0.15259690822857827
     },
     {
       "feature": "worst texture",
-      "importance_mean": 0.016326530612244934,
-      "importance_std": 0.001985731654736834,
-      "importance_normalized": 0.12903225806451654,
-      "gini_importance": 0.016497665513821272
+      "importance_mean": 0.010361067503924626,
+      "importance_std": 0.0019354518062697106,
+      "importance_normalized": 0.13147410358565748,
+      "gini_importance": 0.01621566807270018
     },
     {
       "feature": "mean texture",
-      "importance_mean": 0.016012558869701765,
-      "importance_std": 0.0019354518062697106,
-      "importance_normalized": 0.12655086848635277,
-      "gini_importance": 0.018963000265267742
+      "importance_mean": 0.008791208791208776,
+      "importance_std": 0.002626876064471212,
+      "importance_normalized": 0.11155378486055788,
+      "gini_importance": 0.012255179950522312
     },
     {
-      "feature": "worst area",
-      "importance_mean": 0.012244897959183662,
-      "importance_std": 0.004212372956043585,
-      "importance_normalized": 0.09677419354838711,
-      "gini_importance": 0.18980297295266677
+      "feature": "mean radius",
+      "importance_mean": 0.00565149136577706,
+      "importance_std": 0.0038709036125393753,
+      "importance_normalized": 0.07171314741035852,
+      "gini_importance": 0.017684170848710563
     },
     {
       "feature": "texture error",
-      "importance_mean": 0.00784929356357925,
-      "importance_std": 0.0010876300204514103,
-      "importance_normalized": 0.06203473945409413,
-      "gini_importance": 0.005996857118865376
+      "importance_mean": 0.00565149136577706,
+      "importance_std": 0.0016009480419443538,
+      "importance_normalized": 0.07171314741035852,
+      "gini_importance": 0.011427550887259922
     },
     {
-      "feature": "mean concave points",
-      "importance_mean": 0.00690737833594974,
-      "importance_std": 0.002175260040902821,
-      "importance_normalized": 0.054590570719602834,
-      "gini_importance": 0.075252527799639
-    },
-    {
-      "feature": "mean area",
+      "feature": "worst smoothness",
       "importance_mean": 0.00470957613814755,
-      "importance_std": 0.0007690705628832557,
-      "importance_normalized": 0.037220843672456476,
-      "gini_importance": 0.008531802939481978
-    },
-    {
-      "feature": "worst radius",
-      "importance_mean": 0.00439560439560438,
-      "importance_std": 0.002877598552562527,
-      "importance_normalized": 0.034739454094292715,
-      "gini_importance": 0.12768541503885586
-    },
-    {
-      "feature": "worst compactness",
-      "importance_mean": 0.00439560439560438,
-      "importance_std": 0.0,
-      "importance_normalized": 0.034739454094292715,
-      "gini_importance": 0.01582666207818385
+      "importance_std": 0.0034106061196860836,
+      "importance_normalized": 0.05976095617529875,
+      "gini_importance": 0.013915312944968113
     },
     {
       "feature": "area error",
+      "importance_mean": 0.00470957613814755,
+      "importance_std": 0.002737142193746096,
+      "importance_normalized": 0.05976095617529875,
+      "gini_importance": 0.033874052661934925
+    },
+    {
+      "feature": "mean area",
       "importance_mean": 0.00439560439560438,
-      "importance_std": 0.0016613822989416523,
-      "importance_normalized": 0.034739454094292715,
-      "gini_importance": 0.010203074311181387
+      "importance_std": 0.0033227645978833047,
+      "importance_normalized": 0.05577689243027884,
+      "gini_importance": 0.03406861505747979
+    },
+    {
+      "feature": "perimeter error",
+      "importance_mean": 0.00345368916797487,
+      "importance_std": 0.0023072116886497674,
+      "importance_normalized": 0.043824701195219085,
+      "gini_importance": 0.009375781280919563
+    },
+    {
+      "feature": "worst symmetry",
+      "importance_mean": 0.00345368916797487,
+      "importance_std": 0.0019857316547368087,
+      "importance_normalized": 0.043824701195219085,
+      "gini_importance": 0.006968639551486113
     }
   ]
 }

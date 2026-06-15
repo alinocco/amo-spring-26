@@ -1,6 +1,4 @@
 from __future__ import annotations
-
-import math
 from typing import Any
 
 import numpy as np
@@ -11,14 +9,13 @@ from sklearn.tree import DecisionTreeClassifier
 
 
 class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
-    """Random Forest with explicit bootstrap, random subspaces and OOB estimates."""
+    """Random Forest with explicit bootstrap, per-split feature sampling and OOB estimates."""
 
     def __init__(
         self,
         n_estimators: int = 100,
         max_features: str | int | float | None = "sqrt",
         max_depth: int | None = None,
-        max_leaf_nodes: int | None = None,
         min_samples_split: int = 2,
         min_samples_leaf: int = 1,
         criterion: str = "gini",
@@ -28,7 +25,6 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
         self.n_estimators = n_estimators
         self.max_features = max_features
         self.max_depth = max_depth
-        self.max_leaf_nodes = max_leaf_nodes
         self.min_samples_split = min_samples_split
         self.min_samples_leaf = min_samples_leaf
         self.criterion = criterion
@@ -45,9 +41,9 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
         self.n_features_in_ = X_array.shape[1]
         self.feature_names_in_ = np.asarray(X_frame.columns, dtype=object)
         self.estimators_: list[DecisionTreeClassifier] = []
-        self.feature_indices_: list[np.ndarray] = []
         self.bootstrap_indices_: list[np.ndarray] = []
         self.oob_indices_: list[np.ndarray] = []
+        self._validate_max_features(self.n_features_in_)
 
         rng = np.random.RandomState(self.random_state)
         sample_indices = np.arange(len(X_array))
@@ -63,25 +59,17 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
             used[bootstrap_idx] = True
             oob_idx = sample_indices[~used]
 
-            feature_idx = np.sort(
-                rng.choice(
-                    self.n_features_in_,
-                    size=self._resolve_max_features(self.n_features_in_),
-                    replace=False,
-                )
-            )
             tree = DecisionTreeClassifier(
                 criterion=self.criterion,
                 max_depth=self.max_depth,
-                max_leaf_nodes=self.max_leaf_nodes,
+                max_features=self.max_features,
                 min_samples_split=self.min_samples_split,
                 min_samples_leaf=self.min_samples_leaf,
                 random_state=tree_seed,
             )
-            tree.fit(X_array[bootstrap_idx][:, feature_idx], y_array[bootstrap_idx])
+            tree.fit(X_array[bootstrap_idx], y_array[bootstrap_idx])
 
             self.estimators_.append(tree)
-            self.feature_indices_.append(feature_idx)
             self.bootstrap_indices_.append(bootstrap_idx)
             self.oob_indices_.append(oob_idx)
 
@@ -95,8 +83,8 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
         X_array = pd.DataFrame(X).to_numpy(dtype=float)
         probabilities = np.zeros((len(X_array), self.n_classes_), dtype=float)
 
-        for tree, feature_idx in zip(self.estimators_, self.feature_indices_):
-            probabilities += self._aligned_tree_proba(tree, X_array[:, feature_idx])
+        for tree in self.estimators_:
+            probabilities += self._aligned_tree_proba(tree, X_array)
 
         return probabilities / len(self.estimators_)
 
@@ -150,22 +138,20 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
         self.oob_permutation_importances_ = result
         return result
 
-    def _resolve_max_features(self, n_features: int) -> int:
+    def _validate_max_features(self, n_features: int) -> None:
         value = self.max_features
         if value is None:
-            return n_features
-        if value == "sqrt":
-            return max(1, int(math.sqrt(n_features)))
-        if value == "log2":
-            return max(1, int(math.log2(n_features)))
+            return
+        if value in {"sqrt", "log2"}:
+            return
         if isinstance(value, float):
             if not 0 < value <= 1:
                 raise ValueError("float max_features must be in (0, 1].")
-            return max(1, int(math.ceil(value * n_features)))
+            return
         if isinstance(value, int):
             if not 1 <= value <= n_features:
                 raise ValueError("int max_features must be in [1, n_features].")
-            return value
+            return
         raise ValueError(f"Unsupported max_features value: {value!r}")
 
     def _collect_oob_probabilities(
@@ -177,7 +163,7 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
         probabilities = np.zeros((len(X_array), self.n_classes_), dtype=float)
         counts = np.zeros(len(X_array), dtype=int)
 
-        for tree, feature_idx, oob_idx in zip(self.estimators_, self.feature_indices_, self.oob_indices_):
+        for tree, oob_idx in zip(self.estimators_, self.oob_indices_):
             if len(oob_idx) == 0:
                 continue
 
@@ -187,7 +173,7 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
                     raise ValueError("rng is required for feature permutation.")
                 X_oob[:, permuted_feature] = rng.permutation(X_oob[:, permuted_feature])
 
-            probabilities[oob_idx] += self._aligned_tree_proba(tree, X_oob[:, feature_idx])
+            probabilities[oob_idx] += self._aligned_tree_proba(tree, X_oob)
             counts[oob_idx] += 1
 
         safe_counts = counts.copy()
@@ -212,8 +198,8 @@ class OOBRandomForestClassifier(ClassifierMixin, BaseEstimator):
 
     def _mean_impurity_importances(self) -> np.ndarray:
         importances = np.zeros(self.n_features_in_, dtype=float)
-        for tree, feature_idx in zip(self.estimators_, self.feature_indices_):
-            importances[feature_idx] += tree.feature_importances_
+        for tree in self.estimators_:
+            importances += tree.feature_importances_
         importances /= len(self.estimators_)
         total = importances.sum()
         return importances / total if total > 0 else importances
